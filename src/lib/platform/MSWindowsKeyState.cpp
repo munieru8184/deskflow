@@ -267,7 +267,7 @@ const KeyID MSWindowsKeyState::s_virtualKey[] = {
     /* 0x0ed */ {kKeyNone},             // OEM specific
     /* 0x0ee */ {kKeyNone},             // OEM specific
     /* 0x0ef */ {kKeyNone},             // OEM specific
-    /* 0x0f0 */ {kKeyNone},             // OEM specific
+    /* 0x0f0 */ {kKeyF19},              // JIS Eisu (CapsLock) -> F19
     /* 0x0f1 */ {kKeyNone},             // OEM specific
     /* 0x0f2 */ {kKeyHiraganaKatakana}, // VK_OEM_COPY
     /* 0x0f3 */ {kKeyZenkaku},          // VK_OEM_AUTO
