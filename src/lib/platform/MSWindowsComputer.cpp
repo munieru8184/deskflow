@@ -225,6 +225,8 @@ void MSWindowsComputer::disable()
   }
 
   // uninstall fix timer
+  releaseEisu();
+
   if (m_fixTimer != nullptr) {
     m_events->removeHandler(EventTypes::Timer, m_fixTimer);
     m_events->deleteTimer(m_fixTimer);
@@ -1007,6 +1009,17 @@ bool MSWindowsComputer::onMark(uint32_t mark)
   return true;
 }
 
+void MSWindowsComputer::releaseEisu()
+{
+  if (m_eisuTimer == nullptr) {
+    return;
+  }
+  m_events->removeHandler(EventTypes::Timer, m_eisuTimer);
+  m_events->deleteTimer(m_eisuTimer);
+  m_eisuTimer = nullptr;
+  m_keyState->sendKeyEvent(getEventTarget(), false, false, m_eisuKey, m_eisuMask, 1, m_eisuButton);
+}
+
 bool MSWindowsComputer::onKey(WPARAM wParam, LPARAM lParam)
 {
   static const KeyModifierMask s_ctrlAlt = KeyModifierControl | KeyModifierAlt;
@@ -1027,8 +1040,15 @@ bool MSWindowsComputer::onKey(WPARAM wParam, LPARAM lParam)
       KeyModifierMask mask;
       const KeyID key = m_keyState->mapKeyFromEvent(wParam, lParam, &mask);
       if (key != kKeyNone) {
+        // Release later: an immediate release (2-3 ms) did not reliably
+        // switch the input source on macOS.
+        releaseEisu();
         m_keyState->sendKeyEvent(getEventTarget(), true, false, key, mask, 1, button);
-        m_keyState->sendKeyEvent(getEventTarget(), false, false, key, mask, 1, button);
+        m_eisuKey = key;
+        m_eisuMask = mask;
+        m_eisuButton = button;
+        m_eisuTimer = m_events->newOneShotTimer(0.1, nullptr);
+        m_events->addHandler(EventTypes::Timer, m_eisuTimer, [this](const auto &) { releaseEisu(); });
       }
     }
     return true;

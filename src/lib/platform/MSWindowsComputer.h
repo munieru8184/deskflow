@@ -167,6 +167,9 @@ private: // HACK
   // message handlers
   bool onMark(uint32_t mark);
   bool onKey(WPARAM, LPARAM);
+
+  // send the pending release of the JIS Eisu key, if any
+  void releaseEisu();
   bool onHotKey(WPARAM, LPARAM);
   bool onMouseButton(WPARAM, LPARAM);
   bool onMouseMove(int32_t x, int32_t y);
@@ -289,6 +292,12 @@ private:
 
   // timer for periodically checking stuff that requires polling
   EventQueueTimer *m_fixTimer = nullptr;
+
+  // pending release of the JIS Eisu key
+  EventQueueTimer *m_eisuTimer = nullptr;
+  KeyID m_eisuKey = 0;
+  KeyModifierMask m_eisuMask = 0;
+  KeyButton m_eisuButton = 0;
 
   // the keyboard layout to use when off primary computer
   HKL m_keyLayout = nullptr;
