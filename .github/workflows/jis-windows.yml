@@ -26,7 +26,6 @@ jobs:
           vcpkg-triplet: x64-windows-release
       - uses: ./.github/actions/get-version
       - name: Configure
-        shell: bash
         run: cmake -Bbuild -G Ninja -DCMAKE_BUILD_TYPE=Release -DSKIP_BUILD_TESTS=ON ${{ steps.get-deps.outputs.vcpkg-cmake-config }} -DPACKAGE_VERSION_LABEL="${{ env.DESKFLOW_PACKAGE_VERSION }}"
       - name: Build
         shell: bash
