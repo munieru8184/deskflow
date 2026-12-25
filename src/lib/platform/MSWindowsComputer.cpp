@@ -1019,6 +1019,21 @@ bool MSWindowsComputer::onKey(WPARAM wParam, LPARAM lParam)
   // get event info
   KeyButton button = (KeyButton)((lParam & 0x01ff0000) >> 16);
   bool down = ((lParam & 0x80000000u) == 0x00000000u);
+
+  // The JIS Eisu key (CapsLock, VK 0xF0) reports a press but no matching
+  // release, so send a complete tap and never record it as held down.
+  if (((wParam >> 16) & 0xffu) == 0xf0u) {
+    if (down && !ignore()) {
+      KeyModifierMask mask;
+      const KeyID key = m_keyState->mapKeyFromEvent(wParam, lParam, &mask);
+      if (key != kKeyNone) {
+        m_keyState->sendKeyEvent(getEventTarget(), true, false, key, mask, 1, button);
+        m_keyState->sendKeyEvent(getEventTarget(), false, false, key, mask, 1, button);
+      }
+    }
+    return true;
+  }
+
   bool wasDown = isKeyDown(button);
   KeyModifierMask oldState = pollActiveModifiers();
 
